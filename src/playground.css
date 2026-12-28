@@ -1,0 +1,128 @@
+:root {
+  color-scheme: dark;
+  --bg:#0e151d; --panel:#15202b; --panel2:#121c26; --border:#283844;
+  --dim:#9cabb9; --text:#e0e9ef; --accent:#70e6be; --ok:#89e1c4;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+body { height:100dvh; }
+header { padding:13px 20px; gap:14px; background:#0c131a; }
+header h1 { font-size:19px; font-weight:650; letter-spacing:-.7px }
+header h1 span { color:#b0beca; font-weight:400; }
+a { color:var(--accent); text-decoration:none }
+a:hover { text-decoration:underline }
+header a { color:var(--text); margin:0 6px }
+#status { font-size:12px; margin-right:12px }
+:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+button, select, input:not([type=checkbox]) {
+  border-radius:6px; border:1px solid #364a5a; background:#101922;
+  font:inherit; padding:6px 10px; color:var(--text);
+}
+button:hover,select:hover { border-color:var(--accent) }
+button:disabled { opacity:.4; cursor:default; border-color:var(--border) }
+button.primary { color:#082b23; background:var(--accent); font-weight:650; border-color:var(--accent) }
+button.primary:hover { background:#a6f6db }
+input { accent-color:var(--accent) }
+.toolbar {
+  padding:12px 20px 15px; background:var(--panel); border-bottom:1px solid var(--border);
+  display:flex; align-items:end; gap:12px;
+}
+.toolbar label { display:grid; gap:6px; color:var(--dim); font-size:12px; min-width:0 }
+.toolbar label:first-child { flex:0 1 270px }
+.toolbar label:nth-child(3) { flex:1 1 300px }
+.toolbar select, .toolbar input:not([type=checkbox]), #querySearch {
+  min-width:0; width:100%; height:35px; font:13px var(--mono); color:var(--text);
+  border:1px solid #364a5a; border-radius:6px; padding:6px 10px; background:#0d161e;
+}
+#scenario { font-family:inherit }
+#querySearch { width:155px }
+#inputs { display:flex; gap:10px; min-width:0 }
+#inputs:empty { display:none }
+#inputs input:not([type=checkbox]) { max-width:155px; color:var(--accent) }
+#files, #tabs { display:flex; overflow:auto; flex:none; border-bottom:1px solid var(--border) }
+#files button, #tabs div {
+  padding:10px 16px; border:0; border-radius:0; border-bottom:2px solid transparent;
+  white-space:nowrap; background:var(--panel2); color:var(--dim); font-size:13px;
+}
+#files button { font:12px var(--mono); background:var(--bg) }
+#files button:hover,#tabs div:hover { color:var(--text) }
+#files button[aria-pressed=true], #tabs div.active { color:var(--accent); border-color:var(--accent); background:#142a2a }
+.paneTitle { min-height:41px; padding:7px 15px; font-size:12px }
+#srcPane .paneTitle { color:#e0e9ef; letter-spacing:0; text-transform:none; font-size:13px }
+.paneTitle .hint { color:var(--dim); font-size:11px }
+.paneResize { flex-basis:7px }
+#graphPane.collapsed { flex-basis:40px }
+#graphToggle { width:27px; height:27px }
+.qEditor { flex-basis:60% }
+#tab-trace .qEditor { flex-basis:44% }
+.editor textarea,.editor pre,.queryCode textarea,.queryCode pre,#srcGutter,.debugGutter {
+  font:13px/1.6 var(--mono); padding-top:14px; padding-bottom:14px;
+}
+#srcGutter { color:#7992a4 }
+#src { cursor:text }
+#src,#qEd,#trEd { color:transparent; caret-color:var(--text); -webkit-text-fill-color:transparent }
+#srcHl,#qHl,#trHl { color:var(--text); overflow:hidden }
+#srcHl mark,#qHl mark,#trHl mark { color:inherit }
+#srcHl mark { background:#27564c; outline:1px solid #4d9686 }
+.keyword { color:#c6a9ff }
+.value { color:#ffc58c }
+.comment { color:#8399aa }
+.relation { color:#7dd8ed }
+.qBar { padding:8px 14px; gap:10px }
+.qBar label { display:flex; align-items:center; gap:4px; color:var(--dim) }
+.actions label { margin-left:auto }
+.actions { flex-wrap:wrap }
+#stop { color:var(--err) }
+#reset { color:var(--dim) }
+.results { padding:12px 16px }
+.results h4 { font-size:13px; font-weight:500; margin:4px 0 12px; color:#b7c8d6 }
+table.rel { font-size:12px; width:100% }
+table.rel td,table.rel th { padding:7px 10px; border:0; border-bottom:1px solid var(--border) }
+table.rel th { color:#b0c1cf; background:#192733 }
+table.rel tr:hover td { background:#203943; cursor:pointer }
+#qOut table td:first-child { color:var(--accent) }
+#qOut tr.chosen td { background:#1b3c39 }
+.debugLine { border:0; padding:0 6px 0 0; border-radius:0; background:transparent; font:inherit; color:var(--dim) }
+.debugLine.available { color:var(--accent) }
+.debugLine.active { background:#274655 }
+#legend { top:49px }
+#guide { color:var(--text); background:var(--panel); border:1px solid #3b5064; border-radius:12px; max-width:min(500px,92vw); padding:22px; line-height:1.6 }
+#guide::backdrop { background:#050b14b0 }
+#guide h2 { margin:0 0 10px }
+#closeHelp { float:right }
+footer { background:var(--panel2); display:flex; align-items:center; gap:18px; border-top:1px solid var(--border); padding:8px 18px; font-size:12px; color:var(--dim) }
+footer span:first-child { color:var(--accent) }
+footer a { color:var(--dim) }
+footer a:first-of-type { margin-left:auto }
+@media(max-width:850px) {
+  header { gap:8px; padding:8px 12px }
+  header h1 { font-size:16px }
+  header a, .actions .note, footer span:nth-child(2) { display:none }
+  .toolbar { padding:8px 12px; display:grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap:6px 10px }
+  .toolbar label { gap:2px }
+  #querySearch { width:100% }
+  #inputs { gap:4px }
+  #inputs input:not([type=checkbox]) { max-width:none }
+  .toolbar label:nth-child(3):has(+ #inputs:empty) { grid-column:1/-1 }
+  #status { font-size:10px; margin-right:0 }
+  .qBar { padding:6px; gap:4px }
+  #tabs div { padding:9px 10px }
+  .paneTitle .hint { display:none }
+  footer { padding:7px; gap:8px; font-size:10px }
+  #factCount { overflow:hidden; max-height:35px }
+}
+@media(max-width:680px) {
+  body { overflow:auto }
+  main { flex:none; display:block }
+  .paneResize { display:none }
+  #srcPane { height:32vh; min-height:220px }
+  #workPane { height:72vh; min-height:510px }
+  #graphPane { height:60vh }
+  #graphPane.collapsed { height:42px }
+  #graphPane.collapsed .paneTitle { flex-direction:row; padding:6px 12px }
+  #graphPane.collapsed .graphLabel { writing-mode:horizontal-tb }
+  #graphToggle { transform:rotate(-90deg) }
+  .paneTitle .hint { display:inline }
+  #help { padding:5px 7px; font-size:11px }
+  .actions button { padding:6px 8px; font-size:12px }
+  .toolbar input:not([type=checkbox]),.toolbar select { font-size:12px }
+}

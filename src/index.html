@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Relic Playground</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<header>
+  <img src="mark.svg" width="32" height="32" alt="">
+  <h1>Relic <span>Playground</span></h1>
+  <span id="status" role="status">Loading examples…</span>
+  <button id="stop" hidden>Stop</button>
+  <a href="https://github.com/relicstack/relic-queries/blob/v0.1.0/CATALOG.md" target="_blank" rel="noopener">Query catalog ↗</a>
+  <button id="help">How to use</button>
+</header>
+<section class="toolbar" aria-label="Example and query inputs">
+  <label>Example<select id="queryPicker"></select></label>
+  <input id="querySearch" type="search" placeholder="Find a query…" aria-label="Filter examples">
+  <label>Test case<select id="scenario"></select></label>
+  <div id="inputs"></div>
+</section>
+<main id="mainLayout">
+  <div class="pane" id="srcPane">
+    <div class="paneTitle">Source <span class="hint">Read-only · Ctrl+click to inspect</span></div>
+    <div id="files" aria-label="Source files"></div>
+    <div class="editor">
+      <div id="srcGutter"></div>
+      <pre id="srcHl"></pre>
+      <textarea id="src" readonly aria-label="Sample source" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </div>
+
+  <div class="paneResize" id="sourceResize" role="separator" tabindex="0"
+    aria-orientation="vertical" aria-label="Resize source and middle panes"
+    title="Drag to resize Source and Query"></div>
+
+  <div class="pane" id="workPane">
+    <div id="tabs">
+      <div data-tab="query" class="active">Query</div>
+      <div data-tab="trace">Debug</div>
+      <div data-tab="ast">AST</div>
+      <div data-tab="facts">Facts</div>
+    </div>
+
+    <div class="tabPane active" id="tab-query">
+      <div class="qEditor">
+        <div class="queryCode">
+          <pre id="qHl" aria-hidden="true"></pre>
+          <textarea id="qEd" aria-label="Edit Datalog" spellcheck="false" wrap="off"></textarea>
+        </div>
+        <div class="qBar actions">
+          <button class="primary" id="runBtn" title="Run query (Ctrl+Enter)">▶ &nbsp;Run query</button>
+          <span class="note">Ctrl + Enter</span>
+          <label><input type="checkbox" id="useStdlib" checked> stdlib</label>
+          <button id="reset">Reset query</button>
+        </div>
+      </div>
+      <div class="editorResize" role="separator" aria-orientation="horizontal" aria-label="Resize query editor vertically" title="Drag to resize the query editor"></div>
+      <div class="results" id="qOut" aria-live="polite"><div class="note" style="color:var(--dim)">no results yet</div></div>
+    </div>
+
+    <div class="tabPane" id="tab-trace">
+      <div class="qEditor">
+        <div class="qBar" style="border-top:0">
+          <select id="debugRules" style="flex:1;min-width:0" aria-label="Choose a rule from the query"><option value="">Choose a rule…</option></select>
+          <button id="debugRefresh" title="Read rules from the Debug editor">Refresh rules</button>
+        </div>
+        <div class="queryCode debugCode">
+          <div class="debugGutter" id="trGutter" aria-label="Debug editor line numbers"></div>
+          <pre id="trHl" aria-hidden="true"></pre>
+          <textarea id="trEd" aria-label="Debug Datalog" spellcheck="false" wrap="off"></textarea>
+        </div>
+      </div>
+      <div class="editorResize" role="separator" aria-orientation="horizontal" aria-label="Resize trace editor vertically" title="Drag to resize the trace editor"></div>
+      <div class="qBar debugControls" style="border-top:0;border-bottom:1px solid var(--border)">
+        <button id="debugRestart" disabled title="Restart: return to the first condition" aria-label="Restart debugging">↻</button>
+        <button id="debugPrev" disabled title="Step back one condition" aria-label="Step back">⏮</button>
+        <span class="note" id="debugPosition">No trace yet</span>
+        <button id="debugNext" disabled title="Step forward one condition" aria-label="Step forward">⏭</button>
+        <button class="primary" id="debugContinue" title="Start debugging" aria-label="Start debugging">▶</button>
+        <label class="note" title="Pause where the first condition removes all bindings"><input type="checkbox" id="debugPauseEmpty" checked> Stop on empty</label>
+      </div>
+      <div class="results" id="trOut"><div style="color:var(--dim)">Choose a rule, set breakpoints, then press ▶.</div></div>
+    </div>
+
+    <div class="tabPane" id="tab-facts">
+      <div class="qBar" style="border-top:0;border-bottom:1px solid var(--border)">
+        <select id="factRel" aria-label="Fact relation"></select>
+        <span class="note" id="factCount"></span>
+      </div>
+      <div class="results" id="factsOut"></div>
+    </div>
+
+    <div class="tabPane" id="tab-ast">
+      <div class="qBar" style="border-top:0;border-bottom:1px solid var(--border)">
+        <button id="astExpand">Expand all</button>
+        <button id="astCollapse">Collapse all</button>
+        <span class="note">[0], [1], etc. show child positions. Click a node to highlight its source.</span>
+      </div>
+      <div class="results astTree" id="astOut">Extract source to see its function bodies.</div>
+    </div>
+
+  </div>
+
+  <div class="paneResize" id="graphResize" role="separator" tabindex="0"
+    aria-orientation="vertical" aria-label="Resize middle and graph panes"
+    title="Drag to resize Query and Graph"></div>
+
+  <div class="pane" id="graphPane">
+    <div class="paneTitle"><button id="graphToggle" title="Collapse graph" aria-label="Collapse graph" aria-controls="graph" aria-expanded="true">⟩</button>
+      <span class="graphLabel">graph</span><span class="hint">drag nodes, wheel zoom, click to inspect</span>
+      <button id="fitBtn" style="margin-left:8px">fit</button></div>
+    <canvas id="graph"></canvas>
+    <div id="legend"></div>
+    <div id="inspector"></div>
+  </div>
+</main>
+<div id="tooltip"></div>
+
+<footer><span>● &nbsp; Local execution</span><span>Soufflé · WebAssembly</span><span id="factTotal"></span>
+  <a href="https://github.com/relicstack/relic/releases/tag/v0.1.0">Relic v0.1.0</a><a href="licenses.txt">Licenses</a>
+</footer>
+<dialog id="guide">
+  <button id="closeHelp">Close</button>
+  <h2>Explore a query</h2>
+  <p>The source files and facts come from the Relic query tests. Each example includes all its files. Select a file to inspect it.</p>
+  <p>Start with <code>get_callers</code>. Two calls to <code>emit</code> share a line. Click each result to see the different call sites. Change the target to <code>retry</code> and run again.</p>
+  <p>Edit the Datalog and press Ctrl+Enter. Facts and the AST come from the original extraction. To analyze your own C or C++ code, use the <a href="https://github.com/relicstack/relic/tree/v0.1.0/tools/workbench">local Workbench</a>.</p>
+  <p>In Debug, select a rule and click a condition’s line number to set a breakpoint. Press ▶ to run. The tracer supports conjunctive rules with simple variable bindings.</p>
+  <p>Queries run in a Web Worker on your device. Each example keeps its own draft in this browser.</p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

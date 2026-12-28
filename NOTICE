@@ -1,0 +1,15 @@
+Relic Playground
+Copyright 2026 Relic Stack Contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The interface adapts the Relic v0.1.0 Workbench for static browser use.
+The examples, schema, policy data and query sources come from Relic
+and relic-queries v0.1.0. Both projects use the Apache License 2.0.
+https://github.com/relicstack/relic
+https://github.com/relicstack/relic-queries
+
+The static build includes the Soufflé interpreter compiled to WebAssembly.
+The build changes the Emscripten exports to expose the command entry point.
+The site ships the upstream notices and runtime licenses in licenses.txt.
+https://github.com/souffle-lang/souffle
